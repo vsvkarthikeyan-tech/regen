@@ -2,8 +2,16 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SurvivalResult, ApprovalStatus } from "../types";
 
-// Always use a named parameter and obtain the API key exclusively from process.env.API_KEY
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Obtain the API key exclusively from process.env.API_KEY with a safety fallback for the constructor
+const getApiKey = () => {
+  try {
+    return process.env.API_KEY || "";
+  } catch (e) {
+    return "";
+  }
+};
+
+const ai = new GoogleGenAI({ apiKey: getApiKey() });
 
 export const evaluateSurvival = async (
   location: string,
@@ -12,7 +20,11 @@ export const evaluateSurvival = async (
   soil?: { ph: string; nitrogen: string; moisture: string }
 ): Promise<SurvivalResult> => {
   try {
-    // Basic Text Task: Use 'gemini-3-flash-preview' as recommended
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      throw new Error("API Key is not configured. Please check your environment variables.");
+    }
+
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: `Perform a 3-year survival probability analysis for ${species} in ${location}, ${district}. 
@@ -40,7 +52,6 @@ export const evaluateSurvival = async (
       }
     });
 
-    // The .text property is a getter that returns the extracted string; do not use it as a method.
     const text = response.text || "{}";
     const result = JSON.parse(text);
     return {
@@ -49,7 +60,7 @@ export const evaluateSurvival = async (
     };
   } catch (error) {
     console.error("Evaluation error:", error);
-    // Fallback data for demo if API fails
+    // Fallback data for demo if API fails or key is missing
     return {
       score: 75,
       probability: 78,

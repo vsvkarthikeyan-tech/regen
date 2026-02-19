@@ -7,6 +7,13 @@
   <title>RegenScore – Afforestation Survival Approval System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    // Shim process.env for browser compatibility
+    window.process = {
+      env: {
+        API_KEY: "" // Will be populated by the environment if available
+      }
+    };
+
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -72,5 +79,6 @@
 </head>
 <body class="bg-parchment dark:bg-charcoal-dark text-slate-900 dark:text-slate-100 overflow-x-hidden transition-colors duration-300 topo-bg">
   <div id="root"></div>
+  <script type="module" src="index.tsx"></script>
 </body>
 </html>
