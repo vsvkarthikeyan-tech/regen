@@ -1,0 +1,7 @@
+{
+  "name": "Copy of RegenScore – Afforestation Survival Approval System",
+  "description": "A professional, government-grade platform for predicting and approving tree plantation projects based on predicted three-year survival scores.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
